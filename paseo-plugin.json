@@ -1,0 +1,9 @@
+{
+  "id": "session-watch",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.19.3"
+  },
+  "name": "Session Watch",
+  "description": "Shows which sessions need you, which are expensive to continue, and which are safe to archive."
+}
