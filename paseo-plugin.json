@@ -1,6 +1,9 @@
 {
   "id": "session-watch",
-  "media": [],
+  "media": [
+    "assets/needs-you.png",
+    "assets/needs-you-more.png"
+  ],
   "requirements": {
     "paseo": ">=0.19.3"
   },

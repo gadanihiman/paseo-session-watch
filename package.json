@@ -15,7 +15,8 @@
     "shared/",
     "!server/*.test.ts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "assets/"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
