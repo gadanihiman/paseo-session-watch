@@ -29,6 +29,7 @@ export function sampleSessions(now: number, seen: Record<string, string>): Sessi
       workspaceId: null,
       title,
       folder: project,
+      cwd: `/sample/${project}`,
       provider: i === 5 ? "codex" : "claude",
       status: kind === "error" ? "error" : busy ? "running" : "idle",
       busy,

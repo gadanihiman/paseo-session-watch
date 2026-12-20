@@ -9,7 +9,7 @@ const RULES = { compactTokens: 150_000, freshTokens: 300_000, archiveIdleHours: 
 
 function s(id: string, size: number | null = 100_000, idle = 1, extra: Partial<Session> = {}): Session {
   return {
-    id, shortId: id, workspaceId: null, title: "x", folder: "f", provider: "claude", status: "idle",
+    id, shortId: id, workspaceId: null, title: "x", folder: "f", cwd: "/f", provider: "claude", status: "idle",
     busy: false, idleHours: idle, size, prWatches: 0, parentId: null,
     project: "p", triage: "quiet", lastText: null, attentionAt: null, ...extra,
   };

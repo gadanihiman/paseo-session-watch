@@ -87,6 +87,7 @@ export async function collect(
         workspaceId: agent.workspaceId ?? null,
         title: agent.title?.trim() || "(untitled)",
         folder: cwd === home ? "home" : basename(cwd.replace(/\/+$/, "")) || "/",
+        cwd,
         provider: agent.provider,
         status: agent.status,
         busy,
