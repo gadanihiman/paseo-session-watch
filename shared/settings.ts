@@ -24,6 +24,15 @@ export const watchSettings = defineSettings({
     handoffCommand: z.string().max(40).default(""),
     /** Show a warning pill above the composer of a large session. */
     composerWarnings: z.boolean().default(true),
+    /**
+     * Write the Needs-you list to this JSON file every minute, for dashboards that read files
+     * (e.g. ~/.local/state/dashboard/feeds/session-watch.json). Empty: off.
+     */
+    needsYouFeedPath: z
+      .string()
+      .max(500)
+      .refine((p) => p.trim() === "" || p.trim().startsWith("/") || p.trim().startsWith("~/"), "Use an absolute path or one starting with ~/")
+      .default(""),
   }),
 });
 

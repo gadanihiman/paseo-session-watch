@@ -1,6 +1,7 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import { classify, summary } from "./server/classify.ts";
 import { collect, type Paseo } from "./server/collect.ts";
+import { buildFeed, resolveFeedPath, writeFeed } from "./server/feed.ts";
 import { digestDue, localDay } from "./server/schedule.ts";
 import { access } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,6 +13,8 @@ import { watchSettings, type WatchSettings } from "./shared/settings.ts";
 
 const TICK_MS = 5 * 60_000;
 const REPORT_MAX_AGE_MS = 60_000;
+/** How often the Needs-you feed is rewritten while its path is set. */
+const FEED_MS = 60_000;
 
 export default function contribute(server: PluginServerContext) {
   const settings = server.registerSettings(watchSettings);
@@ -24,6 +27,10 @@ export default function contribute(server: PluginServerContext) {
   let cached: Report | null = null;
   let building: Promise<Report> | null = null;
   let state: State | null = null;
+  /** Last feed export error, so a broken path is logged once rather than every minute. */
+  let feedError: string | null = null;
+  /** Exports run one after another, so an older list never lands after a newer one. */
+  let exporting: Promise<void> = Promise.resolve();
 
   /** The setting, else the app's time zone, else the daemon's. */
   function offsetHours(values: WatchSettings): number {
@@ -70,7 +77,35 @@ export default function contribute(server: PluginServerContext) {
       handoffCommand: values.handoffCommand.trim(),
       sample,
     };
+    if (!sample) {
+      const latest = cached;
+      exporting = exporting.then(() => exportFeed(values.needsYouFeedPath, latest));
+    }
     return cached;
+  }
+
+  /** Writes the Needs-you list to the feed path, when one is set. Never throws. */
+  async function exportFeed(setting: string, latest: Report): Promise<void> {
+    try {
+      const path = resolveFeedPath(setting);
+      if (!path) return;
+      await writeFeed(path, buildFeed(latest));
+      if (feedError) console.log("session-watch: feed export works again");
+      feedError = null;
+    } catch (error) {
+      if (String(error) !== feedError) log("feed export", error);
+      feedError = String(error);
+    }
+  }
+
+  /** Rebuilds the report every FEED_MS while the feed is on, so the file stays fresh with no screen open. */
+  async function feedTick() {
+    if (!paseo) return;
+    try {
+      if (resolveFeedPath((await rules()).needsYouFeedPath)) await report(paseo, true);
+    } catch (error) {
+      log("feed refresh", error);
+    }
   }
 
   function report(api: Paseo, refresh = false): Promise<Report> {
@@ -130,6 +165,7 @@ export default function contribute(server: PluginServerContext) {
       .then(() => tick());
   };
   const timer = setInterval(() => void tick(), TICK_MS);
+  const feedTimer = setInterval(() => void feedTick(), FEED_MS);
 
   const unhook = [
     server.addHook("agent.turn.before", async (_event, context) => take(context.paseo)),
@@ -217,6 +253,7 @@ export default function contribute(server: PluginServerContext) {
 
   return () => {
     clearInterval(timer);
+    clearInterval(feedTimer);
     for (const stop of unhook) stop();
   };
 }

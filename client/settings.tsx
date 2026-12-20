@@ -14,7 +14,7 @@ import { Text, View } from "react-native";
 import { watchSettings, type WatchSettings } from "../shared/settings";
 
 type NumberKey = "compactTokens" | "freshTokens" | "archiveIdleHours" | "archiveHeavyIdleHours" | "digestHour";
-type DraftKey = NumberKey | "utcOffsetHours" | "handoffCommand";
+type DraftKey = NumberKey | "utcOffsetHours" | "handoffCommand" | "needsYouFeedPath";
 
 const FIELDS: Array<{ key: NumberKey; label: string; hint?: string }> = [
   { key: "compactTokens", label: "Suggest /compact from (tokens)" },
@@ -45,7 +45,10 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
 
   async function save(next: WatchSettings) {
     const parsed = watchSettings.schema.safeParse(next);
-    if (!parsed.success) return toast.error("Check the numbers");
+    if (!parsed.success) {
+      const badPath = parsed.error.issues.some((issue) => issue.path[0] === "needsYouFeedPath");
+      return toast.error(badPath ? "Feed path: use an absolute path or ~/" : "Check the numbers");
+    }
     if (await settings.save(parsed.data as typeof values, revision)) toast.show("Saved");
     else toast.error("Could not save");
   }
@@ -89,6 +92,13 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
             initialValue={values.handoffCommand}
             onChangeText={(text) => setDraft((current) => ({ ...current, handoffCommand: text }))}
           />
+          <SettingsInput
+            key={`feed-${generation}`}
+            label="Export Needs-you feed to path (optional)"
+            hint="Writes the Needs-you list to this JSON file every minute, for dashboards that read files. Use an absolute path or ~/. Empty: off."
+            initialValue={values.needsYouFeedPath}
+            onChangeText={(text) => setDraft((current) => ({ ...current, needsYouFeedPath: text }))}
+          />
           <SettingsAction
             label="Save changes"
             actionLabel="Save"
@@ -100,6 +110,7 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
                 next.utcOffsetHours = draft.utcOffsetHours.trim() === "" ? null : Number(draft.utcOffsetHours);
               }
               if (draft.handoffCommand !== undefined) next.handoffCommand = draft.handoffCommand.trim();
+              if (draft.needsYouFeedPath !== undefined) next.needsYouFeedPath = draft.needsYouFeedPath.trim();
               void save(next);
             }}
           />

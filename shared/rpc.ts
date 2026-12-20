@@ -12,6 +12,8 @@ export const sessionSchema = z.object({
   workspaceId: z.string().nullable(),
   title: z.string(),
   folder: z.string(),
+  /** The agent's working directory; empty when Paseo has none. */
+  cwd: z.string(),
   provider: z.string(),
   status: z.string(),
   busy: z.boolean(),

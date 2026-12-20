@@ -35,6 +35,8 @@ For sessions Paseo has loaded since it started, Session Watch uses the context s
 
 Settings > Plugins > Session Watch sets the token and idle thresholds, the hour of the daily summary, and whether the composer pills are shown. The summary follows the time zone of your Paseo app unless you set a UTC offset. If you use a slash command that continues work in a new session, enter it as the handoff command, and too-big sessions suggest it with their ID.
 
+**Export Needs-you feed to path** is off by default. Set it to a file path and Session Watch writes the Needs you list to that JSON file every minute, so a dashboard on the same machine can show it without calling Paseo. The format is in the README.
+
 ## Data and permissions
 
 Session Watch runs on the machine Paseo runs on and sends nothing outside Paseo. It reads:
@@ -43,8 +45,8 @@ Session Watch runs on the machine Paseo runs on and sends nothing outside Paseo.
 - Claude Code transcripts in your home directory: the token counts, and the last 256 KB to show the agent's last reply. It does not read your prompts;
 - Paseo's `change-request-watches.json`, to find sessions watching a pull request. If that file cannot be read, nothing is suggested for archiving.
 
-It writes only its own state, such as the sessions you marked as seen, under `plugin-data/session-watch` in the Paseo home.
+It writes its own state, such as the sessions you marked as seen, under `plugin-data/session-watch` in the Paseo home. When you set a feed path, it also writes the Needs you list (titles, working directories, the agent's last words) to that one file, readable only by your user.
 
-Paseo gives plugins its API only while a hook or a request is running. After the daemon restarts, the daily summary waits for the first agent turn, terminal, or app connection.
+Paseo gives plugins its API only while a hook or a request is running. After the daemon restarts, the daily summary and the feed wait for the first agent turn, terminal, or app connection.
 
 Requires Paseo 0.19.3 or later. Works on Linux and macOS.
